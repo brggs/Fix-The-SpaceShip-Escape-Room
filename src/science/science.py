@@ -3,18 +3,18 @@ import radio
 
 # This code runs on the Science Unit.
 #
-# It is inactive at first, until it receives a message from the Control Unit 
+# It is inactive at first, until it receives a message from the Control Unit
 # telling it to wake up.
 #
 # It then shows the players the sensor information to allow them to work out
-# where they are.  They then enter a course with the dials attached to 
+# where they are.  They then enter a course with the dials attached to
 # pins 0 (blue) and 1 (gold).
 #
 # Next it uses the microphone to listen for the message.
 #
 # Finally it is used in the launch sequence alongside the Control Unit, where
 # both units display a number of different tasks, and checks for the correct
-# inputs. 
+# inputs.
 
 #############################################################################
 ## This code is used to drive the OLED screen, skip down to see our code!   #
@@ -62,7 +62,7 @@ oled_initialize()
 oled_clear_screen()
 
 ############################
-## Start of our code!      # 
+## Start of our code!      #
 ############################
 
 # This is used to convert the dial input number into a compass direction
@@ -80,7 +80,7 @@ blue_val = 0
 gold_val = 0
 no_motion_count = 0
 
-# This function checks the values of dials and the switch and updates the global 
+# This function checks the values of dials and the switch and updates the global
 # variables.
 # It also sends a message to the Control Unit so it can also check the inputs.
 def read_inputs():
@@ -93,25 +93,25 @@ def read_inputs():
     else:
         no_motion_count = 0
         
-    radio.send('Blue %d' % blue_val)
-    radio.send('Gold %d' % gold_val)
+    radio.send_string('Blue %d' % blue_val)
+    radio.send_string('Gold %d' % gold_val)
     if no_motion_count > 25:
-        radio.send('No Motion')
+        radio.send_string('No Motion')
 
 # Turn on the radio
-radio.config(group=42)
+radio.set_group(42)
 radio.on()
 
 # Wait for the signal to start step 3
-display.show(Image.ASLEEP)
+basic.show_icon(IconNames.ASLEEP)
 
-while WAIT_FOR_START_MESSAGE and radio.receive() != "Step3 START":
-    sleep(1000)
+while WAIT_FOR_START_MESSAGE and radio.receive_string() != "Step3 START":
+    pause(1000)
 
 # Step 3a - Find out where we are
 # Show the sensor readings, and allow the players to enter the course
 # by pushing B then turning the dials.
-display.show(Image.CONFUSED)
+basic.show_icon(IconNames.CONFUSED)
 
 showSensors = True
 while True:
@@ -138,11 +138,11 @@ while True:
             break
 
 # Send a message to the Control Unit so it knows we're on to the next step
-radio.send('Nav GO')
+radio.send_string('Nav GO')
 
 # Step 4 - Wait for the message to be shouted in the mic
 
-display.clear()
+basic.clear_screen()
 oled_add_text(0, 0, '---Comms----')
 oled_add_text(0, 1, '   Waiting  ')
 oled_add_text(0, 2, '    for     ')
@@ -150,7 +150,7 @@ oled_add_text(0, 3, '   message  ')
         
 # Keeps track of how long the players have been shouting for
 message_amount = 0
-while True:    
+while True:
     if microphone.sound_level() > 100:
         message_amount += 0.5
         if message_amount >= 5:
@@ -163,28 +163,28 @@ while True:
             for x in range(5):
                 display.set_pixel(x, y, 9)
         
-    sleep(500)
+    pause(500)
 
 # The message has now been sent, so send a radio message to the Control Unit
 # to let it know
-radio.send('Comms GO')
+radio.send_string('Comms GO')
 oled_clear_screen()
-display.show(Image.HAPPY)
+basic.show_icon(IconNames.HAPPY)
 
 # Wait for the message from the Control Unit to start Step 5 - the
 # launch sequence.
 while True:
-    if radio.receive() == "Step5 START":
-        break    
-    sleep(POLL_INTERVAL)
+    if radio.receive_string() == "Step5 START":
+        break
+    pause(POLL_INTERVAL)
 
-display.show(Image.CONFUSED)
+basic.show_icon(IconNames.CONFUSED)
 
 # For this step, we show a series of instructions, and check for the right inputs.
 # Some of the inputs happen on the Control Unit, so we wait for radio messages to
 # tell us about those.
 # Throughout this, we use the read_inputs() function, which checks for player
-# input and also sends input data to the Control Unit, as it is also running 
+# input and also sends input data to the Control Unit, as it is also running
 # through its own series of instructions & checks.
 
 oled_add_text(0, 1, 'Engage     ')
@@ -192,20 +192,20 @@ oled_add_text(0, 2, 'Gigglebeam!')
 
 while True:
     read_inputs()
-    if radio.receive() == "Button 4":
+    if radio.receive_string() == "Button 4":
         break
     
-    sleep(POLL_INTERVAL)
+    pause(POLL_INTERVAL)
 
 oled_add_text(0, 1, 'Eject       ')
 oled_add_text(0, 2, ' Glorps!    ')
 
 while True:
     read_inputs()
-    if radio.receive() == "Button 5":
+    if radio.receive_string() == "Button 5":
         break
     
-    sleep(POLL_INTERVAL)
+    pause(POLL_INTERVAL)
 
 oled_add_text(0, 1, 'Turn blue    ')
 oled_add_text(0, 2, ' dial left ! ')
@@ -215,38 +215,38 @@ while True:
     if blue_val == 0:
         break
     
-    sleep(POLL_INTERVAL)
+    pause(POLL_INTERVAL)
 
 oled_add_text(0, 1, 'Engage      ')
 oled_add_text(0, 2, ' Teleport!  ')
 
 while True:
     read_inputs()
-    if radio.receive() == "Button 2":
+    if radio.receive_string() == "Button 2":
         break
     
-    sleep(POLL_INTERVAL)
+    pause(POLL_INTERVAL)
 
 oled_add_text(0, 1, 'Prime Flux  ')
 oled_add_text(0, 2, ' Capacitor! ')
 
 while True:
     read_inputs()
-    if radio.receive() == "Flick Switch":
+    if radio.receive_string() == "Flick Switch":
         break
     
-    sleep(POLL_INTERVAL)
+    pause(POLL_INTERVAL)
 
 oled_add_text(0, 1, 'Activate    ')
 oled_add_text(0, 2, ' warp core! ')
 
 while True:
     read_inputs()
-    if radio.receive() == "Button 3":
+    if radio.receive_string() == "Button 3":
         break
-    sleep(POLL_INTERVAL)
+    pause(POLL_INTERVAL)
 
-display.show(Image.HAPPY)
+basic.show_icon(IconNames.HAPPY)
 oled_add_text(0, 1, '            ')
 oled_add_text(0, 2, ' Waiting... ')
 
@@ -254,11 +254,12 @@ oled_add_text(0, 2, ' Waiting... ')
 
 # Send a message to the Control Unit to let it know, until it sends a response
 # back confirming the step is complete
-while radio.receive() != 'Launch ACK':
+while radio.receive_string() != 'Launch ACK':
     read_inputs()
-    radio.send('Launch GO')
-    sleep(200)
+    radio.send_string('Launch GO')
+    pause(200)
 
 # We are done, shut down
 oled_clear_screen()
 radio.off()
+

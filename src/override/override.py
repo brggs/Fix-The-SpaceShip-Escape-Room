@@ -8,20 +8,21 @@ POLL_INTERVAL = 50
 level = 0
 descriptions = ['Fuel', 'Battery', 'Step 3', 'Nav', 'Comms', 'Launch']
 messages = ['Fuel GO', 'Battery GO', 'Step3 START', 'Nav GO', 'Comms GO', 'Launch GO']
-radio.config(group=42)
+radio.set_group(42)
 
 while True:
-    display.show(descriptions[level])
+    basic.show_string(descriptions[level])
 
-    if button_a.was_pressed():
+    if input.button_is_pressed(Button.A):
         level += 1
         if level == len(descriptions): level = 0
 
-    if button_b.was_pressed():
+    if input.button_is_pressed(Button.B):
         radio.on()
-        radio.send(messages[level])
+        radio.send_string(messages[level])
         radio.off()
-        display.show(Image.YES)
-        sleep(1000)
+        basic.show_icon(IconNames.YES)
+        basic.pause(1000)
     
-    sleep(POLL_INTERVAL)
+    basic.pause(POLL_INTERVAL)
+

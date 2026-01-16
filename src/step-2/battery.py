@@ -10,12 +10,12 @@ import radio
 CHARGE_RATE = 3
 
 # Images showing the charge level as it increases
-LEVEL_DISPLAY = [Image('00000:00000:00000:00000:00900:'),
-        Image('00000:00000:00000:00000:99999:'),
-        Image('00000:00000:00000:99999:99999:'),
-        Image('00000:00000:99999:99999:99999:'),
-        Image('00000:99999:99999:99999:99999:'),
-        Image.HAPPY]
+LEVEL_DISPLAY = [Icon('00000:00000:00000:00000:00900:'),
+                Icon('00000:00000:00000:00000:99999:'),
+                Icon('00000:00000:00000:99999:99999:'),
+                Icon('00000:00000:99999:99999:99999:'),
+                Icon('00000:99999:99999:99999:99999:'),
+                IconNames.HAPPY]
 
 # How frequently to check for input (milliseconds)
 POLL_INTERVAL = 50
@@ -24,7 +24,7 @@ POLL_INTERVAL = 50
 charge_level = 0
 
 while True:
-    if accelerometer.was_gesture('shake'):
+    if input.is_gesture(Gesture.SHAKE):
         charge_level += CHARGE_RATE
 
     if charge_level > 50:
@@ -40,20 +40,22 @@ while True:
     elif charge_level > 10:
         display.show(LEVEL_DISPLAY[1])
     else:
-        display.show(LEVEL_DISPLAY[0])
+        basic.show_icon(LEVEL_DISPLAY[0])
     
-    sleep(POLL_INTERVAL)
+    pause(POLL_INTERVAL)
 
-# The battery is now charged, so signal the control unit to move on to the 
+# The battery is now charged, so signal the control unit to move on to the
 # next step.
 
 # Turn the radio on, and send the message until we get a response
-radio.config(group=42, power = 4)
+radio.set_group(42)
+radio.set_transmit_power(4)
 radio.on()
-while radio.receive() != "Battery ACK":
-    radio.send("Battery GO")
-    sleep(1000)
+while radio.receive_string() != "Battery ACK":
+    radio.send_string("Battery GO")
+    pause(1000)
 
 # The control unit has got our message, so shut down
-display.show(Image.YES)
+basic.show_icon(IconNames.YES)
 radio.off()
+
