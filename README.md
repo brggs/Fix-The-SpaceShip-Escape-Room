@@ -11,6 +11,8 @@
 
 Fix the Space Ship is a short escape room activity, designed to get kids interested in technology and coding. 
 
+For an overview of how it all works, and how I ran the activity for a Scout camp, see [this video](https://www.youtube.com/watch?v=0pUaQZcnjMQ) on YouTube.
+
 This repo contains all the code and designs used to create the activity.  I hope it is useful either as inspiration for creating similar escape rooms, or for even having a go at recreating this one for your own groups.
 
 ![](assets/escape-room.jpg)
@@ -19,6 +21,8 @@ This repo contains all the code and designs used to create the activity.  I hope
 ## Components
 
 The Escape Room is made up of a series of different steps.  Each one is described in full in it's own Read Me file, which includes photos and a guide on how to build it.
+
+The code in this repository is designed for the [micro:bit Python editor](https://python.microbit.org/v/3).
 
 ### Manual
 
